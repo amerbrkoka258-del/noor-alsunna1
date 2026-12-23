@@ -7,6 +7,43 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: unzip -o noor-alsunna-apk-project.zip
+      - name: Fix gradle files
+        run: |
+          cat > noor-alsunna-apk/build.gradle <<'EOF'
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.5.2'
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+          cat > noor-alsunna-apk/app/build.gradle <<'EOF'
+          apply plugin: 'com.android.application'
+          android {
+              namespace 'com.noor.alsunna'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.noor.alsunna'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
